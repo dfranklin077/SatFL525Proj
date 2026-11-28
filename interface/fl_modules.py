@@ -1,4 +1,4 @@
-"""Interactive learning modules 1-4, shown on the Learn page.
+"""Interactive learning modules 1-8, shown on the Learn page.
 
 render_learn_hub() is the whole Learn page: a switch between these interactive
 modules and a tab of additional resources. app.py only needs
@@ -6,7 +6,7 @@ this one import, which replaces `from interface.learn import render_learn`:
     from interface.fl_modules import render_learn_hub as render_learn_page
 render_modules() is the module picker on its own.
 
-Each lesson is one self-contained HTML document, kept in module1.py to module4.py
+Each lesson is one self-contained HTML document, kept in module1.py to module8.py
 next to this file, and shown with streamlit.components.v1.html, so it needs no extra
 package and no data file.
 
@@ -21,13 +21,17 @@ from __future__ import annotations
 import streamlit as st
 import streamlit.components.v1 as components
 
-from interface import module1, module2, module3, module4
+from interface import module1, module2, module3, module4, module5, module6, module7, module8
 
 MODULES = {
     "Module 1 · FL basics": module1.HTML,
     "Module 2 · Satellite application": module2.HTML,
     "Module 3 · IID vs non-IID": module3.HTML,
     "Module 4 · Intermittent contact": module4.HTML,
+    "Module 5 · Staleness and scheduling": module5.HTML,
+    "Module 6 · Resource heterogeneity": module6.HTML,
+    "Module 7 · Inter-satellite links": module7.HTML,
+    "Module 8 · Split federated learning": module8.HTML,
 }
 
 THEME = "light"  # "light", "dark", or None to follow the visitor's device setting
@@ -131,8 +135,8 @@ MCMAHAN = _src(
 FEDPROX = _src(
     "Federated Optimization in Heterogeneous Networks", "arXiv (1812.06127)",
     "https://arxiv.org/abs/1812.06127",
-    "The paper that introduced FedProx, the proximal term behind the strength slider in Module 3, for clients "
-    "whose data and computing power differ.",
+    "The paper that introduced FedProx, the proximal term behind the strength slider in Module 3 and the partial-work "
+    "rule of Module 6, for clients whose data and computing power differ.",
 )
 ZHAO_NONIID = _src(
     "Federated Learning with Non-IID Data", "arXiv (1806.00582)",
@@ -177,14 +181,91 @@ TENG_INTERMITTENT = _src(
     "caused by satellites moving fast and being in contact only intermittently.",
 )
 
+STALE_ASYNC = _src(
+    "Ground-Assisted Federated Learning in LEO Satellite Constellations", "IEEE Wireless Communications Letters, vol. 11, no. 4, 2022 (arXiv 2109.01348)",
+    "https://arxiv.org/abs/2109.01348",
+    "Introduces FedSat, an asynchronous version of FedAvg for satellites in which each satellite's newest model replaces its "
+    "previous share of the average, and compares it with FedAvg and FedAsync (Module 5).",
+)
+SCHEDULING = _src(
+    "Scheduling for Ground-Assisted Federated Learning in LEO Satellite Constellations", "EUSIPCO 2022 (arXiv 2206.01952)",
+    "https://arxiv.org/abs/2206.01952",
+    "Uses the predictable passes of satellites to decide when each one should take the model, so that its update is "
+    "less stale (Module 5).",
+)
+FEDASYNC = _src(
+    "Asynchronous Federated Optimization", "arXiv (1903.03934)",
+    "https://arxiv.org/abs/1903.03934",
+    "FedAsync: the server mixes each arriving model into the global one, with a weight that can shrink for stale updates (Module 5).",
+)
+FEDBUFF = _src(
+    "Federated Learning with Buffered Asynchronous Aggregation", "AISTATS 2022, PMLR 151",
+    "https://proceedings.mlr.press/v151/nguyen22b.html",
+    "FedBuff: the server collects several updates before it changes the model, which keeps it compatible with secure aggregation (Module 5).",
+)
+FEDNOVA = _src(
+    "Tackling the Objective Inconsistency Problem in Heterogeneous Federated Optimization", "NeurIPS 2020 (arXiv 2007.07481)",
+    "https://arxiv.org/abs/2007.07481",
+    "Shows that averaging clients that took different numbers of local steps favors the ones that took more, and proposes "
+    "FedNova's normalized averaging (Module 6).",
+)
+
+FEDLEO = _src(
+    "Optimizing Federated Learning in LEO Satellite Constellations via Intra-Plane Model Propagation and Sink Satellite Scheduling",
+    "arXiv (2302.13447)", "https://arxiv.org/abs/2302.13447",
+    "FedLEO: passing the model along each orbit and scheduling sink satellites from predicted visibility (Module 7).",
+)
+FEDSPACE = _src(
+    "FedSpace: An Efficient Federated Learning Framework at Satellites and Ground Stations", "arXiv (2202.01267)",
+    "https://arxiv.org/abs/2202.01267",
+    "Uses predicted contacts with many ground stations to decide when to aggregate, balancing idle satellites "
+    "against stale updates (Modules 5 and 7).",
+)
+SPLITFED = _src(
+    "SplitFed: When Federated Learning Meets Split Learning", "AAAI 2022 (arXiv 2004.12088)",
+    "https://arxiv.org/abs/2004.12088",
+    "Combines split learning, where the network is cut between client and server, with federated averaging, and "
+    "compares the communication of the approaches (Module 8).",
+)
+FL_VS_SL = _src(
+    "End-to-End Evaluation of Federated Learning and Split Learning for Internet of Things", "arXiv (2003.13376)",
+    "https://arxiv.org/abs/2003.13376",
+    "Compares the two on imbalanced and non-IID data; split learning was very sensitive to non-IID data (Module 8).",
+)
+SFL_LEO = _src(
+    "SFL-LEO: Asynchronous Split-Federated Learning Design for LEO Satellite-Ground Network Framework", "arXiv (2504.13479)",
+    "https://arxiv.org/abs/2504.13479",
+    "Split-federated learning for satellites that keep training between passes with a small local loss (Module 8).",
+)
+LEO_SPLIT = _src(
+    "LEO-Split: A Semi-Supervised Split Learning Framework over LEO Satellite Networks", "arXiv (2501.01293)",
+    "https://arxiv.org/abs/2501.01293",
+    "Split learning for satellites; notes Planet's onboard Jetson has 1/10 of an RTX 3090's GPU cores and that "
+    "intermittent contact made convergence roughly ten times slower (Modules 2 and 8).",
+)
+FEDSN = _src(
+    "FedSN: A Federated Learning Framework over Heterogeneous LEO Satellite Networks", "arXiv (2311.01483)",
+    "https://arxiv.org/abs/2311.01483",
+    "Gives each satellite a sub-model sized to its computing budget, and handles stale updates (Modules 6 and 8).",
+)
+EUROSAT = _src(
+    "EuroSAT: A Novel Dataset and Deep Learning Benchmark for Land Use and Land Cover Classification", "arXiv (1709.00029)",
+    "https://arxiv.org/abs/1709.00029",
+    "The 27,000 labelled Sentinel-2 images in 10 classes used for Module 8's cost calculations.",
+)
+
 SOURCES_BY_MODULE = {
     "Module 1 · FL basics": [IBM_BLOG, DLAI_COURSE, KAIROUZ, MCMAHAN, SHOKRI, MELIS, ZHU_DLG],
-    "Module 2 · Satellite application": [SAT_FL, SAT_FL_IEEE, RAZMI],
+    "Module 2 · Satellite application": [SAT_FL, SAT_FL_IEEE, RAZMI, LEO_SPLIT],
     "Module 3 · IID vs non-IID": [MEDIUM_NONIID, KAIROUZ, ZHAO_NONIID, FEDPROX],
-    "Module 4 · Intermittent contact": [SAT_FL, SAT_FL_IEEE, RAZMI, TENG_INTERMITTENT],
+    "Module 4 · Intermittent contact": [SAT_FL, SAT_FL_IEEE, RAZMI, SCHEDULING, FEDSPACE, TENG_INTERMITTENT, DLAI_COURSE],
+    "Module 5 · Staleness and scheduling": [SAT_FL, SAT_FL_IEEE, STALE_ASYNC, SCHEDULING, FEDASYNC, FEDBUFF, KAIROUZ],
+    "Module 6 · Resource heterogeneity": [FEDPROX, FEDNOVA, KAIROUZ, SAT_FL, DLAI_COURSE],
+    "Module 7 · Inter-satellite links": [SAT_FL, SAT_FL_IEEE, RAZMI, FEDLEO, FEDSPACE],
+    "Module 8 · Split federated learning": [KAIROUZ, SPLITFED, FL_VS_SL, SFL_LEO, FEDSN, EUROSAT],
 }
 
-# Reading that goes beyond Modules 1 to 4, in groups. Add the sources for the later modules here.
+# Reading that goes beyond Modules 1 to 8, in groups. Add the sources for the later modules here.
 # Each group is a heading and a list of _src(...) entries.
 MORE_RESOURCES = {
     "Computing in orbit: companies and announcements": [
@@ -282,7 +363,7 @@ def render_sources() -> None:
         st.markdown(f"#### {name}")
         _source_list(sources)
     st.markdown("#### More resources")
-    st.caption("Reading that goes beyond Modules 1 to 4: computing in orbit, and further research papers.")
+    st.caption("Reading that goes beyond Modules 1 to 8: computing in orbit, and further research papers.")
     if MORE_RESOURCES:
         for group, sources in MORE_RESOURCES.items():
             st.markdown(f"##### {group}")
